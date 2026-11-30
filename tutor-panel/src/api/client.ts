@@ -1,3 +1,5 @@
+import { limpiarSesionGuardada } from '../utils/almacenamientoSesion';
+
 const BASE_URL = '/api';
 
 export interface RequestConfig extends RequestInit {
@@ -52,10 +54,7 @@ export async function apiClient<T = any>(
     if (!response.ok) {
       if (response.status === 401 && !endpoint.includes('/auth/login') &&
           !config.signal?.aborted && sessionStorage.getItem('token') === token) {
-        sessionStorage.removeItem('token');
-        sessionStorage.removeItem('usuario');
-        localStorage.removeItem('token');
-        localStorage.removeItem('usuario');
+        limpiarSesionGuardada();
         window.location.reload();
       }
 

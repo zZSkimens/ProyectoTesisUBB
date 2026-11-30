@@ -124,6 +124,16 @@ input, select, textarea {
   font-size: 0.95rem;
 }
 
+.session-error {
+  margin: 0 0 0.75rem;
+  padding: 0.65rem 0.75rem;
+  background-color: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  color: #991b1b;
+  font-size: 0.85rem;
+}
+
 .btn-primary {
   background-color: var(--color-ubb-navy);
   color: var(--text-inverse);

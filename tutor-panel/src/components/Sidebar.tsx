@@ -26,7 +26,7 @@ const SidebarPorUsuario: React.FC<SidebarProps> = ({
   abierto = false,
   onCerrar,
 }) => {
-  const { usuario, cerrarSesion, fotoPerfil } = useAuth();
+  const { usuario, cerrarSesion, error, fotoPerfil } = useAuth();
   const [modalPerfilAbierto, setModalPerfilAbierto] = useState<boolean>(false);
 
   let nombreTutor = 'Tutor UBB';
@@ -172,6 +172,7 @@ const SidebarPorUsuario: React.FC<SidebarProps> = ({
           </div>
         </button>
 
+        {error && <p className="session-error" role="alert">{error}</p>}
         <button
           onClick={cerrarSesion}
           style={styles.logoutBtn}

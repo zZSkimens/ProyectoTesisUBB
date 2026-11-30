@@ -25,8 +25,8 @@ export const authApi = {
     });
   },
 
-  async obtenerPerfil(): Promise<PerfilResponse> {
-    return apiClient<PerfilResponse>('/auth/perfil');
+  async obtenerPerfil(signal?: AbortSignal): Promise<PerfilResponse> {
+    return apiClient<PerfilResponse>('/auth/perfil', { signal });
   },
   obtenerFotoPerfil(signal: AbortSignal): Promise<FotoPerfilResponse> {
     return apiClient<FotoPerfilResponse>('/auth/perfil/foto', { signal });
