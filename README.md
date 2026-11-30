@@ -126,12 +126,16 @@ El esquema se administra mediante migraciones de Drizzle. El progreso y las obse
 
 ### API REST
 
-Todas las rutas están bajo el prefijo `/api`. Las rutas de tutoría requieren un token JWT en `Authorization: Bearer <token>` y el rol `tutor` o `admin`.
+Todas las rutas están bajo el prefijo `/api`. Las rutas bajo `/api/tutores` y `/api/misiones` requieren un token JWT en `Authorization: Bearer <token>` y el rol `tutor` o `admin`. Las rutas de perfil y cierre de sesión también requieren el token.
 
 | Método | Ruta | Descripción |
 |---|---|---|
 | `POST` | `/api/auth/login` | Inicia sesión y entrega un token JWT. |
+| `POST` | `/api/auth/logout` | Cierra la sesión y revoca el token usado en la solicitud. |
 | `GET` | `/api/auth/perfil` | Obtiene el perfil de la sesión autenticada. |
+| `GET` | `/api/auth/perfil/foto` | Obtiene la foto del usuario autenticado, si tiene una. |
+| `PUT` | `/api/auth/perfil/foto` | Guarda o reemplaza la foto del usuario autenticado. |
+| `DELETE` | `/api/auth/perfil/foto` | Elimina la foto del usuario autenticado. |
 | `GET` | `/api/status` | Comprueba el backend y la conexión PostgreSQL. |
 | `GET` | `/api/tutores/dashboard` | Devuelve métricas y alertas del tutor. |
 | `GET` | `/api/tutores/actividades` | Resume misiones y avance de la cohorte. |
@@ -143,6 +147,13 @@ Todas las rutas están bajo el prefijo `/api`. Las rutas de tutoría requieren u
 | `POST` | `/api/tutores/estudiantes/:id/observaciones` | Registra una observación o compromiso. |
 | `GET` | `/api/tutores/centros-atencion` | Consulta los centros configurados del tutor. |
 | `PUT` | `/api/tutores/centros-atencion` | Crea o actualiza uno o dos centros de atención. |
+| `GET` | `/api/misiones/borradores` | Lista los borradores del tutor autenticado. |
+| `POST` | `/api/misiones/borradores` | Crea un borrador de misión. |
+| `PUT` | `/api/misiones/borradores/:id` | Edita un borrador del tutor autenticado. |
+| `POST` | `/api/misiones/borradores/:id/publicar` | Publica el borrador para el grupo del tutor. |
+| `PATCH` | `/api/misiones/:id/desactivar` | Desactiva la misión para el grupo del tutor. |
+| `PATCH` | `/api/misiones/:id/reactivar` | Reactiva la misión para el grupo del tutor. |
+| `DELETE` | `/api/misiones/:id/asignacion` | Quita del grupo la asignación de una misión desactivada. |
 
 ---
 
@@ -190,7 +201,7 @@ DATABASE=tesis
 
 # Seguridad y JWT
 ACCESS_TOKEN_SECRET=tu_clave_secreta_jwt
-cookieKey=tu_clave_de_cookie
+COOKIE_KEY=tu_clave_de_cookie
 ```
 
 3. Aplica las migraciones para crear o actualizar el esquema:
@@ -226,6 +237,8 @@ npm run dev
 ```
 
 Vite muestra la dirección local; por defecto es `http://localhost:5173`. En desarrollo, las peticiones que comienzan con `/api` se redirigen al backend en `http://localhost:3000`, según `tutor-panel/vite.config.js`.
+
+Para cambiar el periodo que muestra el panel, define `VITE_PERIODO_ACADEMICO` en `tutor-panel/.env.local` antes de iniciar Vite o compilar. El valor por defecto es `Segundo Semestre 2026`.
 
 El panel autentica tutores y administradores con cuentas registradas en `usuarios`.
 
