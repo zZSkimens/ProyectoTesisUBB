@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { authApi } from '../api/auth.api';
+import { useFotoPerfil } from '../hooks/useFotoPerfil';
 import type { Usuario, AuthContextType } from '../types/index';
+import { limpiarSesionGuardada, limpiarSesionLocal } from '../utils/almacenamientoSesion';
 import { AuthContext } from './AuthContext';
 
 export interface AuthProviderProps {
@@ -8,11 +10,6 @@ export interface AuthProviderProps {
 }
 
 export const AuthProvider = ({ children }: AuthProviderProps) => {
-  if (typeof window !== 'undefined') {
-    localStorage.removeItem('token');
-    localStorage.removeItem('usuario');
-  }
-
   const [usuario, setUsuario] = useState<Usuario | null>(() => {
     const usuarioGuardado = sessionStorage.getItem('usuario');
     if (usuarioGuardado) {
@@ -42,13 +39,14 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     setUsuario(null);
     setToken(null);
     setError(null);
-    sessionStorage.removeItem('token');
-    sessionStorage.removeItem('usuario');
-    localStorage.removeItem('token');
-    localStorage.removeItem('usuario');
+    limpiarSesionGuardada();
   }, []);
 
   useEffect(() => {
+    limpiarSesionLocal();
+    const controlador = new AbortController();
+    const { signal } = controlador;
+
     async function verificarSesion() {
       const tokenGuardado = sessionStorage.getItem('token');
 
@@ -58,18 +56,21 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
       }
 
       try {
-        const data = await authApi.obtenerPerfil();
+        const data = await authApi.obtenerPerfil(signal);
+        if (signal.aborted) return;
         setUsuario(data.usuario);
         sessionStorage.setItem('usuario', JSON.stringify(data.usuario));
-      } catch (err: any) {
-        console.warn('[AUTH] Sesion expirada o invalida:', err.message);
+      } catch (err) {
+        if (signal.aborted) return;
+        console.warn('[AUTH] Sesion expirada o invalida:', err instanceof Error ? err.message : err);
         limpiarSesion();
       } finally {
-        setCargando(false);
+        if (!signal.aborted) setCargando(false);
       }
     }
 
-    verificarSesion();
+    void verificarSesion();
+    return () => controlador.abort();
   }, [limpiarSesion]);
 
   const iniciarSesion = async (email: string, password: string): Promise<Usuario> => {
@@ -91,12 +92,16 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
   };
 
   const cerrarSesion = async () => {
+    if (!token || sessionStorage.getItem('token') !== token) return;
+    setError(null);
+
     try {
       await authApi.cerrarSesion();
-      limpiarSesion();
+      if (sessionStorage.getItem('token') === token) limpiarSesion();
     } catch {
-      setError('No se pudo cerrar la sesion en el servidor. Intenta nuevamente.');
-      window.alert('No se pudo cerrar la sesion en el servidor. Intenta nuevamente.');
+      if (sessionStorage.getItem('token') === token) {
+        setError('No se pudo cerrar la sesión en el servidor. Intenta nuevamente.');
+      }
     }
   };
 
@@ -115,6 +120,8 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     esAdmin = true;
   }
 
+  const fotoPerfil = useFotoPerfil(!cargando && (esTutor || esAdmin) ? token : null);
+
   const valor: AuthContextType = {
     usuario,
     token,
@@ -123,6 +130,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     estaAutenticado,
     esTutor,
     esAdmin,
+    fotoPerfil,
     iniciarSesion,
     cerrarSesion,
   };

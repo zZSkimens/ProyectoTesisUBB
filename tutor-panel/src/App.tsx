@@ -4,7 +4,7 @@ import { DashboardPage } from './pages/DashboardPage';
 import { LoginPage } from './pages/LoginPage';
 
 export default function App(): React.JSX.Element {
-  const { estaAutenticado, cargando, usuario, cerrarSesion } = useAuth();
+  const { estaAutenticado, cargando, usuario, cerrarSesion, error } = useAuth();
 
   if (cargando) {
     return (
@@ -27,7 +27,8 @@ export default function App(): React.JSX.Element {
           <p style={{ color: '#64748b', marginBottom: '1.5rem' }}>
             Hola <strong>{usuario.nombre}</strong>. Este panel es exclusivo para el equipo de tutores y coordinadores. Para realizar tus misiones de inducción, por favor ingresa al videojuego móvil en tu dispositivo.
           </p>
-          <button onClick={cerrarSesion} className="btn-primary">
+          {error && <p className="session-error" role="alert">{error}</p>}
+          <button onClick={cerrarSesion} className="btn-primary" type="button">
             Cerrar Sesión
           </button>
         </div>

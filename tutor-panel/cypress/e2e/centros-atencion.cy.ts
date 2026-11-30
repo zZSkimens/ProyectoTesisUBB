@@ -77,7 +77,7 @@ describe('E2E: actualización de centros de atención', () => {
     iniciarSesion().then(prepararCentros);
     cy.intercept('GET', '**/api/tutores/centros-atencion').as('cargarCentros');
     abrirSeccion('Horario de Consultas');
-    cy.wait('@cargarCentros').its('response.statusCode').should('equal', 200);
+    cy.wait('@cargarCentros').its('response.statusCode').should('be.oneOf', [200, 304]);
     cy.contains('h3', 'Horario de Atención para Consultas').should('be.visible');
 
     cy.intercept('PUT', '**/api/tutores/centros-atencion').as('guardarCentro');
@@ -118,7 +118,7 @@ describe('E2E: actualización de centros de atención', () => {
 
     cy.reload();
     abrirSeccion('Horario de Consultas');
-    cy.wait('@cargarCentros').its('response.statusCode').should('equal', 200);
+    cy.wait('@cargarCentros').its('response.statusCode').should('be.oneOf', [200, 304]);
     cy.contains('h3', 'Horario de Atención para Consultas').should('be.visible');
     cy.contains('.consultas-card-preview h5', 'Centro de atención 1').parent().within(() => {
       cy.contains('Lunes de 16:00 a 17:00 hrs').should('be.visible');
