@@ -33,7 +33,7 @@ export const config: AppConfig = {
   host: process.env.HOST || '0.0.0.0',
   port: Number(process.env.PORT) || 3000,
   jwtSecret,
-  cookieKey: process.env.cookieKey || 'llave_por_defecto_cookie',
+  cookieKey: process.env.COOKIE_KEY || process.env.cookieKey || 'llave_por_defecto_cookie',
   nodeEnv,
   corsOrigins,
 };

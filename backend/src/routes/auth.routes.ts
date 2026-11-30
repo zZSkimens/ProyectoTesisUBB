@@ -6,9 +6,9 @@ import perfilFotoRoutes from './perfilFoto.routes.js';
 
 const router = Router();
 
-router.post('/login', validarLogin as any, authController.login);
+router.post('/login', validarLogin, authController.login);
 
-router.get('/perfil', verificarToken as any, authController.perfil);
+router.get('/perfil', verificarToken, authController.perfil);
 router.use('/perfil/foto', perfilFotoRoutes);
 
 router.post('/logout', verificarToken, authController.cerrarSesion);
