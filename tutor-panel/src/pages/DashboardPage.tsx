@@ -10,6 +10,7 @@ import { TarjetasMetricas } from '../components/TarjetasMetricas';
 import { VistaActividades } from '../components/actividades/VistaActividades';
 import { BorradoresMisiones } from '../components/BorradoresMisiones';
 import { VistaHorarioConsultas } from '../components/VistaHorarioConsultas';
+import { ETIQUETA_PERIODO_ACADEMICO } from '../config/periodoAcademico';
 import { useAuth } from '../context/useAuth';
 import { useDatosDashboard } from '../hooks/useDatosDashboard';
 
@@ -35,10 +36,7 @@ export const DashboardPage: React.FC = () => {
     iconoRefrescarClase = 'spin-icon';
   }
 
-  let alertasGrupo: any[] = [];
-  if (metricas && metricas.alertas) {
-    alertasGrupo = metricas.alertas;
-  }
+  const alertasGrupo = metricas?.alertas ?? [];
 
   return (
     <div className="layout-container">
@@ -80,7 +78,7 @@ export const DashboardPage: React.FC = () => {
             />
             <div className="header-separator-mobile" style={styles.headerSeparator}></div>
             <div className="header-greeting-mobile">
-              <span className="top-tag-mobile" style={styles.topTag}>Campus Concepción • Segundo Semestre 2026</span>
+              <span className="top-tag-mobile" style={styles.topTag}>{ETIQUETA_PERIODO_ACADEMICO}</span>
               <h2 className="top-greeting-mobile" style={styles.topGreeting}>Bienvenido(a), {nombreTutor}</h2>
             </div>
           </div>
