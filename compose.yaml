@@ -1,0 +1,64 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${DB_USERNAME}
+      POSTGRES_PASSWORD: ${PASSWORD}
+      POSTGRES_DB: ${DATABASE}
+    ports:
+      - "127.0.0.1:${DOCKER_DB_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: .
+      target: backend
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      HOST: 0.0.0.0
+      PORT: "3000"
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_USERNAME: ${DB_USERNAME}
+      PASSWORD: ${PASSWORD}
+      DATABASE: ${DATABASE}
+      ACCESS_TOKEN_SECRET: ${ACCESS_TOKEN_SECRET:?Usa --env-file backend/.env y define ACCESS_TOKEN_SECRET}
+      CORS_ORIGINS: ${CORS_ORIGINS:-}
+      COOKIE_KEY: ${COOKIE_KEY:-${cookieKey:-}}
+    command: ["sh", "-c", "npm run db:migrate && exec node dist/src/index.js"]
+    ports:
+      - "127.0.0.1:${DOCKER_BACKEND_PORT:-3000}:3000"
+    # Comprueba que la API responde y se conecta a PostgreSQL.
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/status').then(r => process.exit(r.ok ? 0 : 1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  frontend:
+    build:
+      context: .
+      target: frontend
+    environment:
+      VITE_API_PROXY_TARGET: http://backend:3000
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${DOCKER_WEB_PORT:-5173}:5173"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5173/api/status').then(r => process.exit(r.ok ? 0 : 1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+volumes:
+  postgres_data:

@@ -1,0 +1,15 @@
+# Excluye todo y vuelve a incluir solo las carpetas necesarias para construir la imagen.
+*
+!backend/
+!backend/**
+!tutor-panel/
+!tutor-panel/**
+!database/
+!database/migrations/
+!database/migrations/**
+
+# Excluye dependencias locales, archivos compilados y archivos de configuración privada.
+**/node_modules
+**/dist
+**/.env*
+**/.npmrc
